@@ -11,6 +11,8 @@ use App\Http\Controllers\HistoriqueController;
 use App\Http\Controllers\MemoireController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ValidationController;
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\BinomeController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -43,6 +45,10 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
     Route::get('/memoires/create', [MemoireController::class, 'create'])->name('memoires.create');
     Route::post('/memoires', [MemoireController::class, 'store'])->name('memoires.store');
     Route::get('/mes-memoires', [MemoireController::class, 'mesMemoires'])->name('mes-memoires');
+    Route::get('binome/invitations', [BinomeController::class, 'index'])->name('binome.invitations');
+    Route::post('memoires/{memoire}/binome/accepter', [BinomeController::class, 'accepter'])->name('binome.accepter');
+    Route::post('memoires/{memoire}/binome/refuser', [BinomeController::class, 'refuser'])->name('binome.refuser');
+    Route::delete('memoires/{memoire}', [MemoireController::class, 'annuler'])->name('memoires.annuler');
 });
 
 // Responsable de la bibliothèque
@@ -58,10 +64,11 @@ Route::middleware(['auth', 'role:chef_departement'])->get('/filiere/memoires', [
 
 // Administrateur
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
-    Route::resource('filieres', FiliereController::class)->only(['index', 'store', 'update', 'destroy']);
-    Route::resource('annees', AnneeAcademiqueController::class)->only(['index', 'store', 'update', 'destroy']);
-    Route::get('/statistiques', [StatistiqueController::class, 'index'])->name('statistiques');
+    Route::resource('users', Admin\UserController::class)->except(['create', 'show', 'edit']);
+    Route::resource('filieres', Admin\FiliereController::class)->except(['create', 'show', 'edit']);
+    Route::resource('annees', Admin\AnneeAcademiqueController::class)->except(['create', 'show', 'edit'])
+        ->parameters(['annees' => 'annee']);
+    Route::get('statistiques', Admin\StatistiqueController::class)->name('statistiques');
 });
 
 require __DIR__.'/auth.php';
