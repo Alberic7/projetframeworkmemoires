@@ -72,8 +72,16 @@ class Memoire extends Model
     public function auteurs(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'memoire_auteurs')
-                    ->withPivot('confirme_le')
-                    ->withTimestamps();
+            ->withPivot('confirme_le')
+            ->withTimestamps();
+    }
+
+    public function auteursConfirmes(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'memoire_auteurs')
+            ->withPivot('confirme_le')
+            ->wherePivotNotNull('confirme_le')
+            ->withTimestamps();
     }
 
     public function getAuteursConfirmesAttribute()

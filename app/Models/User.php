@@ -41,7 +41,14 @@ class User extends Authenticatable
         return $this->belongsTo(Filiere::class);
     }
 
-    public function memoires(): HasMany
+    public function memoires(): BelongsToMany
+    {
+        return $this->belongsToMany(Memoire::class, 'memoire_auteurs')
+            ->withPivot('confirme_le')
+            ->withTimestamps();
+    }
+
+    public function memoiresDeposes(): HasMany
     {
         return $this->hasMany(Memoire::class, 'etudiant_id');
     }
