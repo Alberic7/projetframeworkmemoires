@@ -1,55 +1,41 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">
-            Mémoires de la filière {{ auth()->user()->filiere->nom ?? '' }}
-        </h2>
-    </x-slot>
+@extends('layouts.dashboard')
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+@section('title', 'Mémoires de ma filière')
 
-            <form method="GET" class="flex flex-wrap gap-3 items-center">
-                <select name="annee_academique_id" class="border-gray-300 rounded-md shadow-sm">
-                    <option value="">Toutes les années</option>
-                    @foreach ($annees as $annee)
-                        <option value="{{ $annee->id }}" @selected(request('annee_academique_id') == $annee->id)>{{ $annee->libelle }}</option>
-                    @endforeach
-                </select>
-                <x-primary-button>Filtrer</x-primary-button>
-            </form>
-
-            <div class="bg-white shadow rounded-lg overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-gray-600">
-                        <tr>
-                            <th class="px-4 py-3">Titre</th>
-                            <th class="px-4 py-3">Auteur(s)</th>
-                            <th class="px-4 py-3">Encadreur</th>
-                            <th class="px-4 py-3">Année</th>
-                            <th class="px-4 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse ($memoires as $memoire)
-                            <tr>
-                                <td class="px-4 py-3 font-medium text-gray-900">{{ $memoire->titre }}</td>
-                                <td class="px-4 py-3">{{ $memoire->auteurs->pluck('name')->join(' & ') }}</td>
-                                <td class="px-4 py-3">{{ $memoire->encadreur }}</td>
-                                <td class="px-4 py-3">{{ $memoire->anneeAcademique->libelle ?? '' }}</td>
-                                <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('catalogue.show', $memoire) }}" class="text-indigo-600 hover:underline">Voir</a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-4 py-6 text-center text-gray-500">Aucun mémoire validé.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            {{ $memoires->withQueryString()->links() }}
-        </div>
+@section('content')
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Mémoires — {{ $filiere->libelle }}
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Tous les mémoires validés de votre filière.
+        </p>
     </div>
-</x-app-layout>
+
+    @if ($memoires->isEmpty())
+        <div class="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-16 text-center">
+            <p class="text-base font-medium text-gray-500 dark:text-gray-400">Aucun mémoire validé dans cette filière pour le moment.</p>
+        </div>
+    @else
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($memoires as $memoire)
+                <div class="flex flex-col rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-xs hover:shadow-md transition">
+                    <div class="flex items-center justify-between gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-2">
+                        <span>{{ $memoire->anneeAcademique?->libelle ?? '—' }}</span>
+                        @if ($memoire->acces_restreint)
+                            <span class="rounded bg-orange-100 px-2 py-0.5 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">Accès restreint</span>
+                        @endif
+                    </div>
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 mb-2">{{ $memoire->titre }}</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 mb-4 leading-relaxed">{{ $memoire->resume }}</p>
+                    <div class="mt-auto border-t border-gray-100 dark:border-gray-800 pt-3 flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                        <span>{{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}</span>
+                        <a href="{{ route('catalogue.show', $memoire) }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Détails →</a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</div>
+@endsection

@@ -1,66 +1,31 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">Statistiques</h2>
-    </x-slot>
+@extends('layouts.dashboard')
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+@section('title', 'Statistiques')
 
-            {{-- Totaux --}}
-            <div class="grid gap-4 grid-cols-2 lg:grid-cols-5">
-                @foreach ([
-                    'memoires'   => 'Mémoires déposés',
-                    'valides'    => 'Validés',
-                    'a_verifier' => 'À vérifier',
-                    'rejetes'    => 'Rejetés',
-                    'lectures'   => 'Lectures',
-                ] as $cle => $libelle)
-                    <div class="bg-white shadow rounded-lg p-4 text-center">
-                        <p class="text-2xl font-bold text-indigo-700">{{ $totaux[$cle] ?? 0 }}</p>
-                        <p class="text-sm text-gray-600">{{ $libelle }}</p>
-                    </div>
-                @endforeach
-            </div>
+@section('content')
+<div class="space-y-6">
+    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Statistiques globales</h1>
 
-            {{-- Graphiques --}}
-            <div class="grid gap-6 lg:grid-cols-2">
-                <div class="bg-white shadow rounded-lg p-5">
-                    <h3 class="font-semibold mb-3">Mémoires par filière</h3>
-                    <canvas data-chart="bar" data-titre="Mémoires"
-                            data-labels="{{ json_encode(array_keys($parFiliere)) }}"
-                            data-values="{{ json_encode(array_values($parFiliere)) }}"></canvas>
-                </div>
+    @php
+        use App\Models\Memoire;
+        use App\Models\User;
+        $stats = [
+            'total_memoires'  => Memoire::count(),
+            'valides'         => Memoire::where('statut','valide')->count(),
+            'en_attente'      => Memoire::whereIn('statut',['soumis','en_verification'])->count(),
+            'rejetes'         => Memoire::where('statut','rejete')->count(),
+            'total_etudiants' => User::where('role','etudiant')->count(),
+        ];
+    @endphp
 
-                <div class="bg-white shadow rounded-lg p-5">
-                    <h3 class="font-semibold mb-3">Mémoires par année académique</h3>
-                    <canvas data-chart="bar" data-titre="Mémoires"
-                            data-labels="{{ json_encode(array_keys($parAnnee)) }}"
-                            data-values="{{ json_encode(array_values($parAnnee)) }}"></canvas>
-                </div>
-
-                <div class="bg-white shadow rounded-lg p-5">
-                    <h3 class="font-semibold mb-3">Répartition par statut</h3>
-                    <div class="max-w-xs mx-auto">
-                        <canvas data-chart="doughnut" data-titre="Statut"
-                                data-labels="{{ json_encode(array_keys($parStatut)) }}"
-                                data-values="{{ json_encode(array_values($parStatut)) }}"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white shadow rounded-lg p-5">
-                    <h3 class="font-semibold mb-3">Mémoires les plus lus</h3>
-                    <ol class="divide-y text-sm">
-                        @forelse ($plusLus as $memoire)
-                            <li class="py-2 flex justify-between gap-3">
-                                <a href="{{ route('catalogue.show', $memoire) }}" class="hover:underline">{{ $memoire->titre }}</a>
-                                <span class="text-gray-600 whitespace-nowrap">{{ $memoire->lectures_count }} lecture(s)</span>
-                            </li>
-                        @empty
-                            <li class="py-2 text-gray-500">Aucune lecture enregistrée.</li>
-                        @endforelse
-                    </ol>
-                </div>
-            </div>
-        </div>
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        @foreach ([['Total mémoires', $stats['total_memoires'], '📄', 'brand'], ['Validés', $stats['valides'], '✅', 'green'], ['En attente', $stats['en_attente'], '⏳', 'orange'], ['Rejetés', $stats['rejetes'], '❌', 'red'], ['Étudiants', $stats['total_etudiants'], '👥', 'indigo']] as [$label, $value, $icon, $color])
+            @include('partials.stat-card', compact('label','value','icon','color'))
+        @endforeach
     </div>
-</x-app-layout>
+
+    <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-xs">
+        <p class="text-sm text-gray-500 dark:text-gray-400">📊 Des graphiques et tableaux détaillés seront ajoutés ici prochainement.</p>
+    </div>
+</div>
+@endsection

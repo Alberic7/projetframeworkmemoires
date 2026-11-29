@@ -41,7 +41,14 @@ class User extends Authenticatable
         return $this->belongsTo(Filiere::class);
     }
 
-    public function memoires(): HasMany
+    public function memoires(): BelongsToMany
+    {
+        return $this->belongsToMany(Memoire::class, 'memoire_auteurs')
+            ->withPivot('confirme_le')
+            ->withTimestamps();
+    }
+
+    public function memoiresDeposes(): HasMany
     {
         return $this->hasMany(Memoire::class, 'etudiant_id');
     }
@@ -59,6 +66,11 @@ class User extends Authenticatable
     public function favoris(): BelongsToMany
     {
         return $this->belongsToMany(Memoire::class, 'favoris')->withTimestamps();
+    }
+
+    public function getNameAttribute(): string
+    {
+        return trim("{$this->prenom} {$this->nom}") ?: ($this->email ?? 'Utilisateur');
     }
 
     // Logique métier

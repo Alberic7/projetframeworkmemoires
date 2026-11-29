@@ -1,62 +1,72 @@
-<x-guest-layout>
-    <h1 class="text-lg font-semibold mb-4">Inscription étudiant</h1>
-
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
-
-        <div>
-            <x-input-label for="name" value="Nom et prénoms" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text"
-                          name="name" :value="old('name')" required autofocus />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+<x-layouts.app title="Inscription Étudiant">
+<div class="mx-auto max-w-lg my-8 sm:my-12">
+    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div class="mb-6 text-center">
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Inscription Étudiant</h2>
+            <p class="mt-1 text-sm text-slate-500">Créez votre compte pour soumettre votre mémoire</p>
         </div>
 
-        <div class="mt-4">
-            <x-input-label for="matricule" value="Matricule" />
-            <x-text-input id="matricule" class="block mt-1 w-full" type="text"
-                          name="matricule" :value="old('matricule')" required />
-            <x-input-error :messages="$errors->get('matricule')" class="mt-2" />
-        </div>
+        <x-alert />
 
-        <div class="mt-4">
-            <x-input-label for="email" value="E-mail (facultatif)" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email"
-                          name="email" :value="old('email')" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+            @csrf
 
-        <div class="mt-4">
-            <x-input-label for="filiere_id" value="Filière" />
-            <select id="filiere_id" name="filiere_id" required
-                    class="block mt-1 w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                <option value="">-- Choisir --</option>
-                @foreach ($filieres as $filiere)
-                    <option value="{{ $filiere->id }}" @selected(old('filiere_id') == $filiere->id)>
-                        {{ $filiere->nom }}
-                    </option>
-                @endforeach
-            </select>
-            <x-input-error :messages="$errors->get('filiere_id')" class="mt-2" />
-        </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="nom" class="block text-sm font-medium text-slate-700 mb-1">Nom</label>
+                    <input id="nom" type="text" name="nom" value="{{ old('nom') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                    <label for="prenom" class="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
+                    <input id="prenom" type="text" name="prenom" value="{{ old('prenom') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+                </div>
+            </div>
 
-        <div class="mt-4">
-            <x-input-label for="password" value="Mot de passe" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password"
-                          name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            <div>
+                <label for="matricule" class="block text-sm font-medium text-slate-700 mb-1">Matricule Étudiant</label>
+                <input id="matricule" type="text" name="matricule" value="{{ old('matricule') }}" placeholder="ex: 12345678"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+            </div>
 
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" value="Confirmer le mot de passe" />
-            <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password"
-                          name="password_confirmation" required autocomplete="new-password" />
-        </div>
+            <div>
+                <label for="filiere_id" class="block text-sm font-medium text-slate-700 mb-1">Filière</label>
+                <select id="filiere_id" name="filiere_id"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none">
+                    <option value="">Sélectionnez votre filière</option>
+                    @foreach ($filieres as $filiere)
+                        <option value="{{ $filiere->id }}" {{ old('filiere_id') == $filiere->id ? 'selected' : '' }}>
+                            {{ $filiere->libelle }} ({{ $filiere->code ?? '' }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-        <div class="flex items-center justify-between mt-6">
-            <a class="text-sm text-gray-600 underline hover:text-gray-900" href="{{ route('login') }}">
-                Déjà inscrit ?
-            </a>
-            <x-primary-button>S'inscrire</x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Email universitaire</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
+                    <input id="password" type="password" name="password" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                    <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1">Confirmation</label>
+                    <input id="password_confirmation" type="password" name="password_confirmation" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition mt-2">
+                Créer mon compte
+            </button>
+        </form>
+    </div>
+</div>
+</x-layouts.app>
