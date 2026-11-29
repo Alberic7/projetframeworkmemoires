@@ -54,6 +54,11 @@ class Memoire extends Model
         return $this->belongsTo(AnneeAcademique::class, 'annee_academique_id');
     }
 
+    public function anneeAcademique(): BelongsTo
+    {
+        return $this->belongsTo(AnneeAcademique::class, 'annee_academique_id');
+    }
+
     public function validations(): HasMany
     {
         return $this->hasMany(Validation::class);
@@ -64,10 +69,38 @@ class Memoire extends Model
         return $this->hasMany(Consultation::class);
     }
 
+    public function auteurs(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'memoire_auteurs')
+                    ->withPivot('confirme_le')
+                    ->withTimestamps();
+    }
+
+    public function getAuteursConfirmesAttribute()
+    {
+        return $this->auteurs()->whereNotNull('memoire_auteurs.confirme_le')->get();
+    }
+
     public function favorisPar(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favoris')->withTimestamps();
     }
 
     // Logique métier
+    public function scopeVisibles($query)
+    {
+        return $query->where('statut', \App\Enums\StatutMemoire::Valide->value)
+            ->where(function ($q) {
+                $q->whereNull('date_embargo')
+                  ->orWhere('date_embargo', '<=', now());
+            });
+    }
+
+    public function estPublie(): bool
+    {
+        $statut = $this->statut instanceof \BackedEnum ? $this->statut->value : (string) $this->statut;
+
+        return $statut === \App\Enums\StatutMemoire::Valide->value
+            && ($this->date_embargo === null || \Illuminate\Support\Carbon::parse($this->date_embargo)->lte(now()));
+    }
 }
