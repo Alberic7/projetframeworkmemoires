@@ -9,7 +9,6 @@ use App\Http\Controllers\ChefDepartementController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\HistoriqueController;
 use App\Http\Controllers\MemoireController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ValidationController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\BinomeController;
@@ -26,10 +25,6 @@ Route::get('/home', fn () => view('pages.home'))->name('home');
 // Connecté (tous rôles)
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
-
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/memoires/{memoire}/lire', [MemoireController::class, 'lire'])->name('memoires.lire');
     Route::get('/memoires/{memoire}/pdf', [MemoireController::class, 'pdf'])->name('memoires.pdf');

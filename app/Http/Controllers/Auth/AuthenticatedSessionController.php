@@ -6,45 +6,40 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
     public function create(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+        $request->validate([
+            'login' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        $login = trim($request->input('login'));
+        $champ = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'matricule';
 
-            return redirect()->intended('/dashboard');
+        if (! Auth::attempt([$champ => $login, 'password' => $request->input('password')], $request->boolean('remember'))) {
+            throw ValidationException::withMessages([
+                'login' => trans('auth.failed'),
+            ]);
         }
 
-        return back()->withErrors([
-            'email' => 'Les identifiants fournis ne correspondent à aucun compte.',
-        ])->onlyInput('email');
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
