@@ -12,8 +12,8 @@
             @csrf
 
             <div>
-                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Adresse Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Email ou Matricule</label>
+                <input id="login" type="text" name="login" value="{{ old('login') }}" required autofocus
                     placeholder="ex: etudiant@eneam.bj"
                     class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none" />
                 @error('email')
