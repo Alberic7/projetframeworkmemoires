@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\AnneeAcademique;
 use App\Models\Filiere;
+use App\Models\Memoire;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -29,5 +30,24 @@ class MemoireFactory extends Factory
             'filiere_id' => Filiere::inRandomOrder()->value('id'),
             'annee_academique_id' => AnneeAcademique::inRandomOrder()->value('id'),
         ];
+    }
+
+    public function enAttenteBinome(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'statut' => 'en_attente_binome',
+            'motif_rejet' => null,
+        ]);
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Memoire $memoire) {
+            $memoire->auteurs()->syncWithoutDetaching([
+                $memoire->etudiant_id => [
+                    'confirme_le' => $memoire->created_at ?? now(),
+                ],
+            ]);
+        });
     }
 }

@@ -17,14 +17,15 @@ class MemoireSeeder extends Seeder
         $annee2026 = AnneeAcademique::where('libelle', '2025-2026')->first();
         $annee2025 = AnneeAcademique::where('libelle', '2024-2025')->first();
 
-        // 1. Mémoire validé standard (Étudiant 1 - Informatique de Gestion)
-        $etu1 = $etudiants[0];
-        $memoireValide = Memoire::create([
+        // 1. Mémoire validé EN BINÔME (2 auteurs confirmés) - Année 2025-2026
+        $etu1 = $etudiants[0]; // Paul-Hénoc DOSSOUMOUN (20240001)
+        $etu2 = $etudiants[1];
+        $memoireBinomeValide = Memoire::create([
             'titre' => 'Conception et réalisation d\'une plateforme de gestion des mémoires de l\'ENEAM',
-            'resume' => 'Ce mémoire présente l\'analyse, la modélisation UML et le développement sous Laravel d\'une bibliothèque numérique avec circuit de validation.',
-            'mots_cles' => 'Laravel, bibliothèque numérique, ENEAM, mémoires',
+            'resume' => 'Ce mémoire présente l\'analyse, la modélisation UML et le développement sous Laravel d\'une bibliothèque numérique avec circuit de validation et dépôt en binôme.',
+            'mots_cles' => 'Laravel, bibliothèque numérique, ENEAM, mémoires, binôme',
             'encadreur' => 'Dr. AHOUANSOU Jean',
-            'fichier_pdf' => 'memoires/memoire_valide_1.pdf',
+            'fichier_pdf' => 'memoires/memoire_valide_binome.pdf',
             'statut' => 'valide',
             'telechargement_autorise' => true,
             'acces_restreint' => false,
@@ -34,15 +35,20 @@ class MemoireSeeder extends Seeder
             'annee_academique_id' => $annee2026->id,
         ]);
 
+        $memoireBinomeValide->auteurs()->attach([
+            $etu1->id => ['confirme_le' => now()->subDays(5)],
+            $etu2->id => ['confirme_le' => now()->subDays(4)],
+        ]);
+
         Validation::create([
-            'memoire_id' => $memoireValide->id,
+            'memoire_id' => $memoireBinomeValide->id,
             'responsable_id' => $responsable->id,
             'decision' => 'valide',
             'motif' => null,
         ]);
 
-        // 2. Mémoire validé sans téléchargement (Étudiant 2 - Planification et Gestion des Projets)
-        $etu2 = $etudiants[1];
+        // 2. Mémoire validé sans téléchargement (auteur unique) - Année 2025-2026
+        $etu3 = $etudiants[2];
         $memoireSansTelechargement = Memoire::create([
             'titre' => 'Optimisation des flux logistiques portuaires à Cotonou par analyse prédictive',
             'resume' => 'Étude des goulots d\'étranglement au Port Autonome de Cotonou et modélisation de scénarios d\'optimisation.',
@@ -53,9 +59,13 @@ class MemoireSeeder extends Seeder
             'telechargement_autorise' => false,
             'acces_restreint' => false,
             'score_similarite' => 12.00,
-            'etudiant_id' => $etu2->id,
-            'filiere_id' => $etu2->filiere_id,
-            'annee_academique_id' => $annee2025->id,
+            'etudiant_id' => $etu3->id,
+            'filiere_id' => $etu3->filiere_id,
+            'annee_academique_id' => $annee2026->id,
+        ]);
+
+        $memoireSansTelechargement->auteurs()->attach([
+            $etu3->id => ['confirme_le' => now()->subDays(3)],
         ]);
 
         Validation::create([
@@ -65,24 +75,47 @@ class MemoireSeeder extends Seeder
             'motif' => null,
         ]);
 
-        // 3. Mémoire soumis (Étudiant 3)
-        $etu3 = $etudiants[2];
-        Memoire::create([
+        // 3. Mémoire EN ATTENTE DE BINÔME (déposant confirmé + invitation en attente) - Année 2025-2026
+        $etu4 = $etudiants[3];
+        $etu5 = $etudiants[4];
+        $memoireAttenteBinome = Memoire::create([
             'titre' => 'Système de détection de fraude bancaire par apprentissage automatique',
             'resume' => 'Implémentation d\'algorithmes de classification supervisée pour détecter les transactions suspectes en temps réel.',
             'mots_cles' => 'machine learning, fraude bancaire, classification',
             'encadreur' => 'Dr. TOSSOU Mireille',
-            'fichier_pdf' => 'memoires/memoire_soumis.pdf',
-            'statut' => 'soumis',
+            'fichier_pdf' => 'memoires/memoire_attente_binome.pdf',
+            'statut' => 'en_attente_binome',
             'score_similarite' => 5.20,
-            'etudiant_id' => $etu3->id,
-            'filiere_id' => $etu3->filiere_id,
+            'etudiant_id' => $etu4->id,
+            'filiere_id' => $etu4->filiere_id,
             'annee_academique_id' => $annee2026->id,
         ]);
 
-        // 4. Mémoire en cours de vérification (Étudiant 4)
-        $etu4 = $etudiants[3];
-        Memoire::create([
+        $memoireAttenteBinome->auteurs()->attach([
+            $etu4->id => ['confirme_le' => now()],
+            $etu5->id => ['confirme_le' => null], // Invitation en attente
+        ]);
+
+        // 4. Mémoire soumis (auteur unique) - Année 2024-2025
+        $memoireSoumis = Memoire::create([
+            'titre' => 'Automatisation de la gestion budgétaire des collectivités locales',
+            'resume' => 'Conception d\'un tableau de bord financier pour le suivi des recettes et dépenses communales.',
+            'mots_cles' => 'finances publiques, budget, collectivité',
+            'encadreur' => 'Dr. KORA Issa',
+            'fichier_pdf' => 'memoires/memoire_soumis.pdf',
+            'statut' => 'soumis',
+            'score_similarite' => 6.40,
+            'etudiant_id' => $etu1->id,
+            'filiere_id' => $etu1->filiere_id,
+            'annee_academique_id' => $annee2025->id,
+        ]);
+
+        $memoireSoumis->auteurs()->attach([
+            $etu1->id => ['confirme_le' => now()->subDay()],
+        ]);
+
+        // 5. Mémoire en cours de vérification - Année 2024-2025
+        $memoireVerification = Memoire::create([
             'titre' => 'Audit de sécurité des applications web institutionnelles au Bénin',
             'resume' => 'Évaluation des vulnérabilités OWASP Top 10 sur un échantillon de portails publics et recommandations de sécurisation.',
             'mots_cles' => 'cybersécurité, OWASP, audit web',
@@ -90,13 +123,16 @@ class MemoireSeeder extends Seeder
             'fichier_pdf' => 'memoires/memoire_verification.pdf',
             'statut' => 'en_verification',
             'score_similarite' => 18.40,
-            'etudiant_id' => $etu4->id,
-            'filiere_id' => $etu4->filiere_id,
-            'annee_academique_id' => $annee2026->id,
+            'etudiant_id' => $etu2->id,
+            'filiere_id' => $etu2->filiere_id,
+            'annee_academique_id' => $annee2025->id,
         ]);
 
-        // 5. Mémoire rejeté avec motif (Étudiant 5)
-        $etu5 = $etudiants[4];
+        $memoireVerification->auteurs()->attach([
+            $etu2->id => ['confirme_le' => now()->subDays(2)],
+        ]);
+
+        // 6. Mémoire rejeté avec motif - Année 2024-2025
         $memoireRejete = Memoire::create([
             'titre' => 'Gestion informatisée d\'une pharmacie de quartier',
             'resume' => 'Application de gestion des stocks et ventes de médicaments.',
@@ -106,9 +142,13 @@ class MemoireSeeder extends Seeder
             'statut' => 'rejete',
             'motif_rejet' => 'Le résumé est trop succinct et le document PDF ne contient pas la page de garde officielle de l\'ENEAM.',
             'score_similarite' => 42.00,
-            'etudiant_id' => $etu5->id,
-            'filiere_id' => $etu5->filiere_id,
-            'annee_academique_id' => $annee2026->id,
+            'etudiant_id' => $etu3->id,
+            'filiere_id' => $etu3->filiere_id,
+            'annee_academique_id' => $annee2025->id,
+        ]);
+
+        $memoireRejete->auteurs()->attach([
+            $etu3->id => ['confirme_le' => now()->subDays(10)],
         ]);
 
         Validation::create([
