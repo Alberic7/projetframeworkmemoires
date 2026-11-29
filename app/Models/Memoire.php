@@ -69,6 +69,18 @@ class Memoire extends Model
         return $this->hasMany(Consultation::class);
     }
 
+    public function auteurs(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'memoire_auteurs')
+                    ->withPivot('confirme_le')
+                    ->withTimestamps();
+    }
+
+    public function getAuteursConfirmesAttribute()
+    {
+        return $this->auteurs()->whereNotNull('memoire_auteurs.confirme_le')->get();
+    }
+
     public function favorisPar(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favoris')->withTimestamps();
