@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'prive' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/memoires'),
+            'serve' => false,
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

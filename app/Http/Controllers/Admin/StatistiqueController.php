@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Memoire;
+use App\Models\Consultation;
 use Illuminate\Support\Facades\DB;
 
 class StatistiqueController extends Controller
@@ -15,12 +16,12 @@ class StatistiqueController extends Controller
             'valides'    => Memoire::where('statut', 'valide')->count(),
             'a_verifier' => Memoire::whereIn('statut', ['soumis', 'en_verification'])->count(),
             'rejetes'    => Memoire::where('statut', 'rejete')->count(),
-            'lectures'   => DB::table('lectures')->count(),
+            'consultations'   => DB::table('consultations')->count(),
         ];
 
         $parFiliere = Memoire::join('filieres', 'filieres.id', '=', 'memoires.filiere_id')
-            ->selectRaw('filieres.nom as libelle, count(*) as total')
-            ->groupBy('filieres.nom')
+            ->selectRaw('filieres.libelle as libelle, count(*) as total')
+            ->groupBy('filieres.libelle')
             ->pluck('total', 'libelle')
             ->toArray();
 
@@ -36,8 +37,8 @@ class StatistiqueController extends Controller
             ->pluck('total', 'statut')
             ->toArray();
 
-        $plusLus = Memoire::withCount('lectures')
-            ->orderByDesc('lectures_count')
+        $plusLus = Memoire::withCount('consultations')
+            ->orderByDesc('consultations_count')
             ->limit(5)
             ->get();
 
