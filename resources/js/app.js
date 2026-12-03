@@ -18,3 +18,8 @@ Alpine.data("dropdown", () => ({
 registerUi(Alpine);
 
 Alpine.start();
+
+// Graphiques Chart.js : chargés uniquement sur la page des statistiques
+if (document.querySelector('canvas[data-chart]')) {
+    import('./graphiques');
+}

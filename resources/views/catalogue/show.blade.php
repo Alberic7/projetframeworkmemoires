@@ -24,9 +24,9 @@
         {{-- Méta --}}
         <div class="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-gray-400 border-y border-slate-100 dark:border-gray-800 py-3">
             <div>
-                Auteur :
+                {{ $memoire->auteurs->count() > 1 ? 'Auteurs' : 'Auteur' }} :
                 <strong class="text-slate-900 dark:text-white">
-                    {{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}
+                    {{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}"))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }}
                 </strong>
             </div>
             <div>

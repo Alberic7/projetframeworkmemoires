@@ -23,14 +23,32 @@
             <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-800">🔍 En vérification</span>
         </div>
         <h1 class="text-xl font-bold text-gray-900 dark:text-white">{{ $memoire->titre }}</h1>
-        <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
-            <div>Étudiant : <strong class="text-gray-900 dark:text-white">{{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}</strong></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
+            <div>
+                {{ $memoire->auteurs->count() > 1 ? 'Auteurs (binôme)' : 'Étudiant' }} :
+                <strong class="text-gray-900 dark:text-white">
+                    {{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}") . ($a->matricule ? " ({$a->matricule})" : ''))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }}
+                </strong>
+            </div>
             <div>Encadreur : <strong class="text-gray-900 dark:text-white">{{ $memoire->encadreur }}</strong></div>
             <div>Soumis le : <strong class="text-gray-900 dark:text-white">{{ $memoire->created_at->format('d/m/Y à H:i') }}</strong></div>
             @if ($memoire->score_similarite !== null)
                 <div>Score de similarité : <strong class="{{ $memoire->score_similarite > 30 ? 'text-red-600' : 'text-green-600' }}">{{ $memoire->score_similarite }}%</strong></div>
             @endif
         </div>
+
+        @if (!empty($similaires) && $similaires->isNotEmpty())
+            <div class="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-2">
+                    ⚠️ Mémoires similaires détectés ({{ $similaires->count() }})
+                </h3>
+                <ul class="space-y-1 text-xs text-amber-900 dark:text-amber-200 list-disc list-inside">
+                    @foreach ($similaires as $sim)
+                        <li>{{ $sim->titre }} ({{ $sim->anneeAcademique?->libelle ?? '—' }})</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div>
             <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Résumé</h3>
             <p class="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 rounded-xl p-4 leading-relaxed">{{ $memoire->resume }}</p>

@@ -114,6 +114,11 @@
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex items-center gap-2">
                                                 {{ __($item['name']) }}
+                                                @if (!empty($item['badge']))
+                                                    <span class="inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                                                        {{ $item['badge'] }}
+                                                    </span>
+                                                @endif
                                                 @if (!empty($item['new']))
                                                     <span class="absolute ltr:right-10 rtl:left-10"
                                                         :class="isActive('{{ $item['path'] ?? '' }}') ?
@@ -141,6 +146,11 @@
                                                                 'menu-dropdown-item-inactive'">
                                                             {{ __($subItem['name']) }}
                                                             <span class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
+                                                                @if (!empty($subItem['badge']))
+                                                                    <span class="inline-flex items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                                                                        {{ $subItem['badge'] }}
+                                                                    </span>
+                                                                @endif
                                                                 @if (!empty($subItem['new']))
                                                                     <span
                                                                         :class="isActive('{{ $subItem['path'] }}') ?

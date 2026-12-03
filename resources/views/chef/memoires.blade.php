@@ -29,12 +29,16 @@
                     </div>
                     <h3 class="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 mb-2">{{ $memoire->titre }}</h3>
                     <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 mb-4 leading-relaxed">{{ $memoire->resume }}</p>
-                    <div class="mt-auto border-t border-gray-100 dark:border-gray-800 pt-3 flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
-                        <span>{{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}</span>
-                        <a href="{{ route('catalogue.show', $memoire) }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Détails →</a>
+                    <div class="mt-auto border-t border-gray-100 dark:border-gray-800 pt-3 flex items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-400">
+                        <span class="truncate">{{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}"))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }}</span>
+                        <a href="{{ route('catalogue.show', $memoire) }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400 shrink-0">Détails →</a>
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div class="mt-6">
+            {{ $memoires->links() }}
         </div>
     @endif
 </div>

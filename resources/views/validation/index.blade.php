@@ -26,7 +26,7 @@
                 <thead class="bg-gray-50 dark:bg-gray-800/50">
                     <tr>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Titre</th>
-                        <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Étudiant</th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Auteur(s)</th>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Filière</th>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Statut</th>
                         <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Soumis le</th>
@@ -48,7 +48,7 @@
                                 <p class="line-clamp-2">{{ $memoire->titre }}</p>
                             </td>
                             <td class="px-5 py-4 text-gray-600 dark:text-gray-400">
-                                {{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}
+                                {{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}"))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }}
                             </td>
                             <td class="px-5 py-4 text-gray-600 dark:text-gray-400">{{ $memoire->filiere?->libelle ?? '—' }}</td>
                             <td class="px-5 py-4">

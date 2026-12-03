@@ -3,6 +3,8 @@
 namespace App\Helpers;
 
 use App\Enums\Role;
+use App\Enums\StatutMemoire;
+use App\Models\Memoire;
 
 class MenuHelper
 {
@@ -36,12 +38,26 @@ class MenuHelper
 
         // ─── Espace Étudiant ─────────────────────────────────────────────────
         if ($role === Role::Etudiant->value) {
+            $invitationsCount = Memoire::query()
+                ->where('statut', StatutMemoire::EnAttenteBinome->value)
+                ->whereHas('auteurs', function ($q) use ($user) {
+                    $q->where('users.id', $user->id)
+                      ->whereNull('memoire_auteurs.confirme_le');
+                })
+                ->count();
+
             $mainItems[] = [
                 'icon'     => 'forms',
                 'name'     => 'Mes mémoires',
+                'badge'    => $invitationsCount > 0 ? $invitationsCount : null,
                 'subItems' => [
                     ['name' => 'Déposer un mémoire', 'path' => '/memoires/create'],
                     ['name' => 'Mes soumissions',    'path' => '/mes-memoires'],
+                    [
+                        'name'  => 'Invitations binôme',
+                        'path'  => '/binome/invitations',
+                        'badge' => $invitationsCount > 0 ? $invitationsCount : null,
+                    ],
                 ],
             ];
             $mainItems[] = [

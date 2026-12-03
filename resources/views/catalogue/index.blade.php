@@ -91,10 +91,10 @@
                         </p>
 
                         {{-- Footer --}}
-                        <div class="mt-auto border-t border-slate-100 dark:border-gray-800 pt-3 flex items-center justify-between text-xs text-slate-600 dark:text-gray-400">
-                            <div>
+                        <div class="mt-auto border-t border-slate-100 dark:border-gray-800 pt-3 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-gray-400">
+                            <div class="min-w-0 truncate">
                                 <strong class="text-slate-800 dark:text-white">
-                                    {{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }}
+                                    {{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}"))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }}
                                 </strong>
                             </div>
                             <div class="flex items-center gap-2">

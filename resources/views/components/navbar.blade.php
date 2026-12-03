@@ -12,18 +12,19 @@
 
                 <!-- Liens de navigation desktop -->
                 <div class="hidden md:flex items-center gap-1 text-sm font-medium">
-                    <a href="{{ url('/') }}" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
-                        Accueil
-                    </a>
-                    <a href="#" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
+                    <a href="{{ route('catalogue.index') }}" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
                         Catalogue des mémoires
                     </a>
-                    <a href="#" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
-                        Déposer un mémoire
-                    </a>
-                    <a href="#" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
-                        À propos
-                    </a>
+                    @auth
+                        @if ((auth()->user()->role instanceof \BackedEnum ? auth()->user()->role->value : auth()->user()->role) === 'etudiant')
+                            <a href="{{ route('memoires.create') }}" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
+                                Déposer un mémoire
+                            </a>
+                            <a href="{{ route('binome.invitations') }}" class="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-indigo-600 transition">
+                                Invitations binôme
+                            </a>
+                        @endif
+                    @endauth
                 </div>
             </div>
 

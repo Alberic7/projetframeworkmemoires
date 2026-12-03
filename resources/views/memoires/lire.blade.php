@@ -18,7 +18,7 @@
             <div class="flex-1 min-w-0">
                 <h1 class="text-lg font-bold text-gray-900 dark:text-white line-clamp-1">{{ $memoire->titre }}</h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    {{ $memoire->etudiant?->prenom }} {{ $memoire->etudiant?->nom }} —
+                    {{ $memoire->auteurs->map(fn($a) => trim("{$a->prenom} {$a->nom}"))->filter()->implode(' & ') ?: trim("{$memoire->etudiant?->prenom} {$memoire->etudiant?->nom}") }} —
                     {{ $memoire->filiere?->libelle }}
                 </p>
             </div>

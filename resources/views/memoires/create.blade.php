@@ -132,6 +132,22 @@
             </div>
         </div>
 
+        {{-- Binôme (facultatif) --}}
+        <div class="rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-900/15 p-4 space-y-2">
+            <label for="binome_matricule" class="block text-sm font-medium text-indigo-950 dark:text-indigo-200">
+                Matricule du binôme <span class="text-xs font-normal text-indigo-600 dark:text-indigo-400">(facultatif)</span>
+            </label>
+            <input type="text" id="binome_matricule" name="binome_matricule" value="{{ old('binome_matricule') }}"
+                   placeholder="Ex : 20240002 (laissez vide si vous déposez seul)"
+                   class="w-full rounded-lg border @error('binome_matricule') border-red-400 @else border-indigo-200 dark:border-indigo-700 @enderror bg-white dark:bg-gray-800 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition" />
+            <p class="text-xs text-indigo-800/80 dark:text-indigo-300/80">
+                Si vous indiquez un binôme (étudiant inscrit), le mémoire restera au statut <strong>« En attente du binôme »</strong> jusqu'à ce qu'il accepte la co-signature depuis son espace.
+            </p>
+            @error('binome_matricule')
+                <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+            @enderror
+        </div>
+
         {{-- Fichier PDF --}}
         <div>
             <label for="fichier_pdf" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -147,7 +163,7 @@
                         <p class="text-sm text-gray-500 dark:text-gray-400">
                             <span class="font-semibold text-brand-600 dark:text-brand-400">Cliquez pour choisir</span> ou glissez-déposez
                         </p>
-                        <p class="text-xs text-gray-400 mt-1">PDF uniquement — max. 25 Mo</p>
+                        <p class="text-xs text-gray-400 mt-1">PDF uniquement — max. 20 Mo</p>
                         <p class="text-xs text-brand-600 dark:text-brand-400 mt-1 font-medium" id="fichier-nom">Aucun fichier sélectionné</p>
                     </div>
                     <input id="fichier_pdf" name="fichier_pdf" type="file" accept=".pdf" class="hidden"
@@ -161,7 +177,7 @@
 
         {{-- Notice --}}
         <div class="rounded-xl border border-blue-100 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800 p-4 text-sm text-blue-800 dark:text-blue-300">
-            <strong>ℹ️ Après soumission</strong>, votre mémoire sera examiné par la bibliothèque avant d'être publié dans le catalogue. Vous serez notifié par email de la décision.
+            <strong>ℹ️ Après soumission</strong>, votre mémoire (une fois co-signé par votre binôme le cas échéant) sera examiné par la bibliothèque avant d'être publié dans le catalogue. Vous serez notifié de la décision.
         </div>
 
         {{-- Actions --}}
